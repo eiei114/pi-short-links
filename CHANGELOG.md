@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 - 2026-11-30
+
+- Pin the development-time Pi SDK dependencies to 1.7.0 and regenerate the committed Pi SDK smoke evidence against those pins.
+
 ## 0.2.6 - 2026-11-24
 
 - Pin the development-time Pi SDK dependencies to 1.6.0.
