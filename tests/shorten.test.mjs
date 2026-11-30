@@ -10,6 +10,13 @@ import {
 	shouldForceHyperlinks,
 } from "../lib/shorten.ts";
 
+const LONE_SURROGATE_RE =
+	/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+function assertNoLoneSurrogate(value, message) {
+	assert.equal(LONE_SURROGATE_RE.test(value), false, `${message}: ${JSON.stringify(value)}`);
+}
+
 test("getMaxLabelWidth leaves chrome margin", () => {
 	assert.equal(getMaxLabelWidth(80), 72);
 	assert.equal(getMaxLabelWidth(20), 24);
@@ -313,4 +320,63 @@ test("shortenAssistantText keeps a prose ')' outside the link before punctuation
 		out,
 		`see ([example.com/…rtainly/long](${url})). ok`,
 	);
+});
+
+const EMOJI = "\u{1F600}";
+
+for (const [shape, build] of [
+	["home", (n) => `/home/a/proj/${EMOJI.repeat(n)}file.ts`],
+	["absolute", (n) => `/srv/proj/${EMOJI.repeat(n)}file.ts`],
+	["drive", (n) => `C:/proj/${EMOJI.repeat(n)}file.ts`],
+	["relative", (n) => `proj/${EMOJI.repeat(n)}file.ts`],
+]) {
+	test(`formatPathLabel keeps whole characters when a surrogate pair straddles the ${shape} cut`, () => {
+		for (const maxWidth of [15, 24, 40, 48]) {
+			for (let n = 1; n <= 12; n += 1) {
+				const label = formatPathLabel(build(n), maxWidth, "/home/a");
+				assertNoLoneSurrogate(label, `${shape} maxWidth=${maxWidth} n=${n}`);
+				assert.ok(label.length <= maxWidth, `${shape} maxWidth=${maxWidth} n=${n}: ${label.length}`);
+			}
+		}
+	});
+}
+
+test("formatPathLabel keeps as many whole characters as the width allows", () => {
+	const home = "/home/a";
+	const path = `${home}/proj/${EMOJI.repeat(12)}file.ts`;
+	// The pre-fix label ended "\uD83D…"; the whole last character now fits.
+	assert.equal(formatPathLabel(path, 15, home), `~/proj/…/${EMOJI}${EMOJI}…`);
+	assert.equal(formatPathLabel(path, 24, home), `~/proj/…/${EMOJI.repeat(7)}…`);
+	assertNoLoneSurrogate(formatPathLabel(path, 15, home), "home label");
+});
+
+test("formatUrlLabel keeps whole characters when a surrogate pair straddles the cut", () => {
+	// An unparsable URL falls back to the raw string, so the cut lands inside a
+	// supplementary character there.
+	const url = `https://${EMOJI.repeat(7)}:bad/`;
+	for (const maxWidth of [12, 20, 40]) {
+		const label = formatUrlLabel(url, maxWidth);
+		assertNoLoneSurrogate(label, `maxWidth=${maxWidth}`);
+		assert.ok(label.length <= maxWidth, `maxWidth=${maxWidth}: ${label.length}`);
+	}
+	assert.equal(formatUrlLabel(url, 20), `https://${EMOJI.repeat(5)}…`);
+});
+
+test("formatUrlLabel keeps a valid URL with supplementary characters surrogate-free", () => {
+	const url = `https://example.com/${EMOJI.repeat(12)}file.ts`;
+	for (const maxWidth of [12, 20, 30, 40]) {
+		const label = formatUrlLabel(url, maxWidth);
+		assertNoLoneSurrogate(label, `maxWidth=${maxWidth}`);
+		assert.ok(label.length <= maxWidth, `maxWidth=${maxWidth}: ${label.length}`);
+	}
+	assert.match(formatUrlLabel(url, 30), /^example\.com\/…/);
+});
+
+test("shortenAssistantText emits no lone surrogate for an emoji path", () => {
+	const home = "/home/a";
+	const path = `${home}/proj/${EMOJI.repeat(12)}file.ts`;
+	const out = shortenAssistantText(`open ${path} ok`, { maxWidth: 15, homeDir: home });
+	assertNoLoneSurrogate(out, "assistant output");
+	assert.ok(out.startsWith(`open [~/proj/…/${EMOJI}${EMOJI}…](`), out);
+	assert.ok(out.includes(`(${pathToFileURL(path).href})`), out);
 });
