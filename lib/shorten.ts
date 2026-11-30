@@ -35,6 +35,39 @@ export function shouldForceHyperlinks(
 	return term === "orca";
 }
 
+function isHighSurrogate(code: number): boolean {
+	return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+	return code >= 0xdc00 && code <= 0xdfff;
+}
+
+/** Drop a trailing high surrogate left behind by a UTF-16 offset cut. */
+function dropTrailingHighSurrogate(value: string): string {
+	if (value.length === 0) return value;
+	return isHighSurrogate(value.charCodeAt(value.length - 1))
+		? value.slice(0, -1)
+		: value;
+}
+
+/**
+ * Keep at most `width` UTF-16 code units, dropping a lone surrogate that the
+ * cut would otherwise split off from its pair. Dropping only the orphaned
+ * half never costs a whole character: a pair needs two units to fit.
+ */
+function truncateKeepingCodeUnits(value: string, width: number): string {
+	return dropTrailingHighSurrogate(value.slice(0, Math.max(0, width)));
+}
+
+/** Take the last `width` code units, widening by one when the window would
+ * start with the low half of a supplementary character. */
+function takeTailWindow(value: string, width: number): string {
+	if (value.length <= width) return value;
+	const tail = value.slice(-width);
+	return isLowSurrogate(tail.charCodeAt(0)) ? value.slice(-(width + 1)) : tail;
+}
+
 function stripTrailingPunctuation(value: string): { core: string; trailing: string } {
 	let end = value.length;
 	while (end > 0 && /[.,;:!?)\]}'"]/.test(value[end - 1]!)) {
@@ -85,17 +118,20 @@ export function formatUrlLabel(url: string, maxWidth: number): string {
 		const host = parsed.host;
 		const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
 		const tailSource = path === "/" ? "" : path.replace(/\/+$/, "");
-		const tail = tailSource.slice(-12);
+		// The tail is sliced from the end, so its first unit can be the low half
+		// of a pair; widen the window by one to keep the whole character.
+		const tail = takeTailWindow(tailSource, 12);
 		if (!tail) {
-			return host.length <= maxWidth ? host : `${host.slice(0, Math.max(1, maxWidth - 1))}…`;
+			if (host.length <= maxWidth) return host;
+			return `${truncateKeepingCodeUnits(host, Math.max(1, maxWidth - 1))}…`;
 		}
 		const candidate = `${host}/…${tail.replace(/^\//, "")}`;
 		if (candidate.length <= maxWidth) return candidate;
 		const budget = Math.max(8, maxWidth - 1);
-		return `${candidate.slice(0, budget)}…`;
+		return `${truncateKeepingCodeUnits(candidate, budget)}…`;
 	} catch {
 		if (url.length <= maxWidth) return url;
-		return `${url.slice(0, Math.max(1, maxWidth - 1))}…`;
+		return `${truncateKeepingCodeUnits(url, Math.max(1, maxWidth - 1))}…`;
 	}
 }
 
@@ -165,7 +201,7 @@ export function formatPathLabel(
 
 	if (candidate.length <= maxWidth) return candidate;
 	const budget = Math.max(8, maxWidth - 1);
-	return `${candidate.slice(0, budget)}…`;
+	return `${truncateKeepingCodeUnits(candidate, budget)}…`;
 }
 
 function toFileHref(rawPath: string, homeDir: string, cwd?: string): string {

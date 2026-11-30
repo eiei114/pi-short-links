@@ -22,6 +22,10 @@
 
 ## Unreleased
 
+- Shortened URL and path labels keep whole characters when an emoji or other
+  supplementary character straddles the cut, instead of leaving a lone surrogate
+  that renders as a replacement glyph.
+
 ## 0.2.1 - 2026-09-27
 
 - chore: periodic patch bump after 7+ days without npm publish
