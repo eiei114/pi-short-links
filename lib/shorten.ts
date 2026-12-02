@@ -4,6 +4,9 @@ import { pathToFileURL } from "node:url";
 const URL_RE = /https?:\/\/[^\s<>\[\]"`']+/g;
 const ABS_PATH_RE = /(?:^|[\s`"'(])((?:[A-Za-z]:[\\/]|\/|~\/)[^\s<>\[\]()"`']+)/g;
 const MD_LINK_RE = /\[[^\]]*\]\([^)]+\)/g;
+// A CommonMark autolink: <scheme:…> with a 2-32 character scheme and no
+// whitespace or inner angle brackets (for example <https://…>, <mailto:…>).
+const AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/g;
 // A quoted absolute path that contains whitespace (for example
 // "C:/Program Files/app/file.ts"). Linked as a whole or not at all.
 const QUOTED_SPACED_PATH_RE =
@@ -255,6 +258,10 @@ function rewritePlainSegment(segment: string, options: ShortenOptions): string {
 	const protectedMd = protectMatches(segment, MD_LINK_RE);
 	const slots = protectedMd.slots;
 	let text = protectedMd.text;
+
+	// Autolinks are copied through as written: rewriting the URL inside the
+	// angle brackets would turn <https://…> into literal text, not a link.
+	text = text.replace(AUTOLINK_RE, (match) => addSlot(slots, match));
 
 	// URLs (rewritten or not) are protected so the path passes never link a
 	// path-looking fragment inside an http(s) URL.

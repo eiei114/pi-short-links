@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.8 - 2026-12-02
+
+- Leave CommonMark autolinks in angle brackets (`<https://…>`, `<mailto:…>`)
+  unshortened: the URL inside an autolink is no longer rewritten into a
+  markdown link between the brackets, which rendered as literal text instead
+  of a link. Lone `<` prose, HTML tags and comparisons keep their behaviour.
+- Leave inline code spans and `~~~` fenced blocks unshortened: the segmenting
+  pass now protects both fence delimiters (```` ``` ```` and `~~~`, with info
+  strings and CommonMark closing rules) and inline backtick code spans, instead
+  of rewriting long paths inside them into literal `[label](file://…)` fragments.
+- Shortened URL and path labels keep whole characters when an emoji or other
+  supplementary character straddles the cut, instead of leaving a lone surrogate
+  that renders as a replacement glyph.
+
 ## 0.2.7 - 2026-11-30
 
 - Pin the development-time Pi SDK dependencies to 1.7.0 and regenerate the committed Pi SDK smoke evidence against those pins.
@@ -23,16 +37,6 @@
 ## 0.2.2 - 2026-10-16
 
 - Pin Pi SDK 1.2.0 for development checks and run an isolated real-host compatibility smoke in CI.
-
-## Unreleased
-
-- Leave inline code spans and `~~~` fenced blocks unshortened: the segmenting
-  pass now protects both fence delimiters (```` ``` ```` and `~~~`, with info
-  strings and CommonMark closing rules) and inline backtick code spans, instead
-  of rewriting long paths inside them into literal `[label](file://…)` fragments.
-- Shortened URL and path labels keep whole characters when an emoji or other
-  supplementary character straddles the cut, instead of leaving a lone surrogate
-  that renders as a replacement glyph.
 
 ## 0.2.1 - 2026-09-27
 

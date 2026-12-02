@@ -156,6 +156,48 @@ test("shortenAssistantText leaves short urls alone", () => {
 	assert.equal(out, url);
 });
 
+test("shortenAssistantText leaves angle-bracket autolinks unshortened", () => {
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const input of [
+		"<https://example.com>",
+		"<https://example.com/a/very/long/path/that/exceeds/the/width/limit>",
+		"<mailto:someone.with.a.long.address@example.com>",
+	]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText keeps an autolink intact while shortening a nearby bare URL", () => {
+	const autolink = "<https://example.com/a/very/long/path/that/exceeds/the/width/limit>";
+	const bare = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const out = shortenAssistantText(`see ${autolink} or ${bare} ok`, {
+		maxWidth: 40,
+		homeDir: "/Users/demo",
+	});
+	assert.equal(
+		out,
+		`see ${autolink} or [example.com/…rtainly/long](${bare}) ok`,
+	);
+});
+
+test("shortenAssistantText keeps lone '<' prose, HTML tags and comparisons as before", () => {
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	const bare = "https://example.com/a/very/long/path/that/is/certainly/long";
+	assert.equal(shortenAssistantText("a < b and <br> stay", options), "a < b and <br> stay");
+	assert.equal(shortenAssistantText("a < b", options), "a < b");
+	assert.equal(shortenAssistantText("<br>", options), "<br>");
+	// A bare long URL immediately after '>' is still shortened.
+	assert.equal(
+		shortenAssistantText(`<br>${bare} ok`, options),
+		`<br>[example.com/…rtainly/long](${bare}) ok`,
+	);
+	// Whitespace inside the brackets is not an autolink; current behaviour stays.
+	assert.equal(
+		shortenAssistantText(`a < ${bare} ok`, options),
+		`a < [example.com/…rtainly/long](${bare}) ok`,
+	);
+});
+
 test("shortenAssistantText rewrites long absolute paths", () => {
 	const home = "/Users/demo";
 	const path = `${home}/IMspace/obsidian-note/very/long/dir/file.ts`;
