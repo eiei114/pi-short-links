@@ -98,6 +98,58 @@ test("shortenAssistantText skips fenced code", () => {
 	assert.doesNotMatch(fence, /\[docs\.google\.com/);
 });
 
+test("shortenAssistantText leaves ~~~ fenced blocks byte-identical", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const fence of [
+		`~~~\n${p}\n~~~`,
+		`~~~sh\necho ${p}\n~~~`,
+		`~~~\nsee \`${p}\`\n\`\`\`\n${p}\n~~~`,
+		`~~~~\n${p}\n~~~~~`,
+		`~~~\n${p}`,
+	]) {
+		assert.equal(shortenAssistantText(fence, options), fence);
+	}
+});
+
+test("shortenAssistantText shortens prose around a ~~~ fence but not the fence body", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const input = `open ${p} ok\n~~~\n${p}\n~~~\ndone`;
+	const out = shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" });
+	assert.ok(out.startsWith("open [C:/Workspaces/…/summary.json](file:///C:/Workspaces/"), out);
+	assert.ok(out.endsWith(`\n~~~\n${p}\n~~~\ndone`), out);
+});
+
+test("shortenAssistantText leaves inline code spans unchanged", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const url =
+		"https://docs.google.com/document/d/1yotrdtXibZ_3RFW_N8FCCwvAa8vIa_sgPbRM8KlBKTg/edit";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	assert.equal(shortenAssistantText(`see \`${p}\` here`, options), `see \`${p}\` here`);
+	assert.equal(shortenAssistantText(`see \`${url}\` here`, options), `see \`${url}\` here`);
+});
+
+test("shortenAssistantText protects a doubled-backtick span containing single backticks", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const input = "see ``a `" + p + "` b`` here";
+	assert.equal(shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" }), input);
+});
+
+test("shortenAssistantText still shortens a long bare path next to inline code", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const input = `open ${p} or \`${p}\` now`;
+	const out = shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" });
+	assert.equal(
+		out,
+		`open [C:/Workspaces/…/summary.json](${pathToFileURL(p, { windows: true }).href}) or \`${p}\` now`,
+	);
+});
+
 test("shortenAssistantText leaves short urls alone", () => {
 	const url = "https://example.com/a";
 	const out = shortenAssistantText(url, { maxWidth: 80, homeDir: "/Users/demo" });

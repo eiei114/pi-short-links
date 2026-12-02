@@ -297,29 +297,104 @@ function rewritePlainSegment(segment: string, options: ShortenOptions): string {
 	return restoreSlots(text, slots);
 }
 
+/** Count the run of `char` starting at `start`. */
+function runLength(input: string, start: number, char: string): number {
+	let end = start + 1;
+	while (input[end] === char) end += 1;
+	return end - start;
+}
+
+/** True when at most three spaces precede `pos` on its line (CommonMark fence indent). */
+function isFenceLineStart(input: string, pos: number): boolean {
+	let p = pos;
+	let indent = 0;
+	while (p > 0 && input[p - 1] === " " && indent < 3) {
+		p -= 1;
+		indent += 1;
+	}
+	return p === 0 || input[p - 1] === "\n";
+}
+
 /**
- * Rewrite long bare URLs/paths outside fenced code blocks into short markdown links.
+ * End of a fenced block opened by a run of `fenceLen` `fenceChar` characters:
+ * a closing line with at least `fenceLen` matching characters and nothing else
+ * but whitespace. An unterminated fence runs to the end of the input.
+ */
+function findFenceEnd(input: string, from: number, fenceChar: string, fenceLen: number): number {
+	let lineStart = input.indexOf("\n", from);
+	if (lineStart === -1) return input.length;
+	lineStart += 1;
+	while (lineStart < input.length) {
+		let p = lineStart;
+		let indent = 0;
+		while (input[p] === " " && indent < 3) {
+			p += 1;
+			indent += 1;
+		}
+		if (input[p] === fenceChar) {
+			const len = runLength(input, p, fenceChar);
+			if (len >= fenceLen) {
+				let end = p + len;
+				while (input[end] === " " || input[end] === "\t") end += 1;
+				if (end >= input.length || input[end] === "\n") return end;
+			}
+		}
+		const nl = input.indexOf("\n", lineStart);
+		if (nl === -1) return input.length;
+		lineStart = nl + 1;
+	}
+	return input.length;
+}
+
+/** Start of the next run of exactly `len` backticks at or after `from`, or -1. */
+function findBacktickRun(input: string, from: number, len: number): number {
+	let i = from;
+	for (;;) {
+		const at = input.indexOf("`", i);
+		if (at === -1) return -1;
+		const run = runLength(input, at, "`");
+		if (run === len) return at;
+		i = at + run;
+	}
+}
+
+/**
+ * Rewrite long bare URLs/paths into short markdown links, copying code regions
+ * through unchanged: ``` and ~~~ fenced blocks and inline backtick code spans.
  */
 export function shortenAssistantText(input: string, options: ShortenOptions): string {
 	if (!input || options.maxWidth < 8) return input;
 
 	const parts: string[] = [];
+	let segStart = 0;
 	let i = 0;
+	let tilde = input.indexOf("~~~", 0);
 	while (i < input.length) {
-		const open = input.indexOf("```", i);
-		if (open === -1) {
-			parts.push(rewritePlainSegment(input.slice(i), options));
-			break;
+		if (tilde !== -1 && tilde < i) tilde = input.indexOf("~~~", i);
+		const tick = input.indexOf("`", i);
+		const start = tick === -1 ? tilde : tilde === -1 ? tick : Math.min(tick, tilde);
+		if (start === -1) break;
+		const char = input[start]!;
+		const run = runLength(input, start, char);
+		let end = -1;
+		if (run >= 3 && isFenceLineStart(input, start)) {
+			end = findFenceEnd(input, start + run, char, run);
+		} else if (char === "`") {
+			// An inline span opened by N backticks only closes on a run of exactly N.
+			const close = findBacktickRun(input, start + run, run);
+			if (close !== -1) end = close + run;
 		}
-		parts.push(rewritePlainSegment(input.slice(i, open), options));
-		const close = input.indexOf("```", open + 3);
-		if (close === -1) {
-			parts.push(input.slice(open));
-			break;
+		if (end === -1) {
+			// Not a code region; keep scanning with the prose segment intact.
+			i = start + run;
+			continue;
 		}
-		parts.push(input.slice(open, close + 3));
-		i = close + 3;
+		parts.push(rewritePlainSegment(input.slice(segStart, start), options));
+		parts.push(input.slice(start, end));
+		segStart = end;
+		i = end;
 	}
+	parts.push(rewritePlainSegment(input.slice(segStart), options));
 
 	return parts.join("");
 }
