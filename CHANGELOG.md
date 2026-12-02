@@ -26,6 +26,10 @@
 
 ## Unreleased
 
+- Leave inline code spans and `~~~` fenced blocks unshortened: the segmenting
+  pass now protects both fence delimiters (```` ``` ```` and `~~~`, with info
+  strings and CommonMark closing rules) and inline backtick code spans, instead
+  of rewriting long paths inside them into literal `[label](file://…)` fragments.
 - Shortened URL and path labels keep whole characters when an emoji or other
   supplementary character straddles the cut, instead of leaving a lone surrogate
   that renders as a replacement glyph.

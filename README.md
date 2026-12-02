@@ -15,14 +15,14 @@
 
 ## What this is
 
-Pi Short Links is a TypeScript Pi package that rewrites long bare `http(s)` URLs and absolute/`~/` paths in assistant text into short markdown links (`[host/…tail](full-url)`, `[~/dir/…/file](file://…)`). When `FORCE_HYPERLINK=1` or `TERM_PROGRAM=Orca`, it also forces Pi TUI OSC 8 hyperlinks on. Fenced code blocks are left untouched.
+Pi Short Links is a TypeScript Pi package that rewrites long bare `http(s)` URLs and absolute/`~/` paths in assistant text into short markdown links (`[host/…tail](full-url)`, `[~/dir/…/file](file://…)`). When `FORCE_HYPERLINK=1` or `TERM_PROGRAM=Orca`, it also forces Pi TUI OSC 8 hyperlinks on. Fenced code blocks (```` ``` ```` and `~~~`) and inline code spans are left untouched.
 
 ## Features
 
 - Pane-width-aware shortening for bare `http(s)` URLs.
 - Absolute / `~/` path shortening with `file://` targets.
 - Forces OSC 8 hyperlinks when `FORCE_HYPERLINK=1` or `TERM_PROGRAM=Orca`.
-- Skips content inside fenced code blocks.
+- Skips content inside fenced code blocks (```` ``` ```` and `~~~`) and inline code spans.
 - Does not rewrite existing markdown links' destinations.
 
 ## Install
