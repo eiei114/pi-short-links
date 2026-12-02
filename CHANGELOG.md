@@ -26,6 +26,10 @@
 
 ## Unreleased
 
+- Leave CommonMark autolinks in angle brackets (`<https://…>`, `<mailto:…>`)
+  unshortened: the URL inside an autolink is no longer rewritten into a
+  markdown link between the brackets, which rendered as literal text instead
+  of a link. Lone `<` prose, HTML tags and comparisons keep their behaviour.
 - Leave inline code spans and `~~~` fenced blocks unshortened: the segmenting
   pass now protects both fence delimiters (```` ``` ```` and `~~~`, with info
   strings and CommonMark closing rules) and inline backtick code spans, instead

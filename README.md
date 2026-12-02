@@ -24,6 +24,7 @@ Pi Short Links is a TypeScript Pi package that rewrites long bare `http(s)` URLs
 - Forces OSC 8 hyperlinks when `FORCE_HYPERLINK=1` or `TERM_PROGRAM=Orca`.
 - Skips content inside fenced code blocks (```` ``` ```` and `~~~`) and inline code spans.
 - Does not rewrite existing markdown links' destinations.
+- Leaves angle-bracket CommonMark autolinks (`<https://…>`, `<mailto:…>`) as written.
 
 ## Install
 
