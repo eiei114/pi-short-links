@@ -254,6 +254,8 @@ test("shortenAssistantText leaves URLs inside single-quoted and other HTML attri
 		"<img src='https://example.com/assets/very/long/path/image-name.png' />",
 		'<a data-url="https://example.com/some/very/long/deep/path/page.html">the page</a>',
 		'<a href="https://buymeacoffee.com/ekawano114m"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="217" height="60"></a>',
+		// A quote of the other style inside the value must not end the attribute.
+		'<a href="https://example.com/some/very/long/deep/it\'s/page.html">the page</a>',
 	]) {
 		assert.equal(shortenAssistantText(input, options), input);
 	}

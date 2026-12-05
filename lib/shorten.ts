@@ -16,7 +16,10 @@ const AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/g;
 // A quoted HTML attribute whose value starts with http(s), for example
 // href="https://…" or src='https://…'. Rewriting the URL would place a markdown
 // link inside the attribute value, which is invalid HTML no renderer recovers.
-const HTML_ATTR_URL_RE = /[A-Za-z_:][A-Za-z0-9_.:-]*\s*=\s*(["'])https?:\/\/[^"'\r\n]*\1/g;
+// Each quote style stops only at its own closing quote, so an apostrophe inside
+// a double-quoted URL (`…/it's/…`) keeps the whole attribute protected.
+const HTML_ATTR_URL_RE =
+	/[A-Za-z_:][A-Za-z0-9_.:-]*\s*=\s*(?:"https?:\/\/[^"\r\n]*"|'https?:\/\/[^'\r\n]*')/g;
 // A quoted absolute path that contains whitespace (for example
 // "C:/Program Files/app/file.ts"). Linked as a whole or not at all.
 const QUOTED_SPACED_PATH_RE =
