@@ -238,6 +238,34 @@ test("shortenAssistantText keeps lone '<' prose, HTML tags and comparisons as be
 		shortenAssistantText(`a < ${bare} ok`, options),
 		`a < [example.com/…rtainly/long](${bare}) ok`,
 	);
+	// A URL inside a quoted HTML attribute stays byte-identical.
+	for (const input of [
+		'<a href="https://example.com/some/very/long/deep/path/page.html">the page</a>',
+		'<img src="https://example.com/assets/very/long/path/image-name.png" />',
+	]) {
+		assert.equal(shortenAssistantText(input, { maxWidth: 30, homeDir: "/Users/demo" }), input);
+	}
+});
+
+test("shortenAssistantText leaves URLs inside single-quoted and other HTML attributes byte-identical", () => {
+	const options = { maxWidth: 30, homeDir: "/Users/demo" };
+	for (const input of [
+		"<a href='https://example.com/some/very/long/deep/path/page.html'>the page</a>",
+		"<img src='https://example.com/assets/very/long/path/image-name.png' />",
+		'<a data-url="https://example.com/some/very/long/deep/path/page.html">the page</a>',
+		'<a href="https://buymeacoffee.com/ekawano114m"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="217" height="60"></a>',
+	]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText keeps a short attribute URL and still shortens bare prose on the same line", () => {
+	const bare = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const input = `<a href="https://example.com/a">link</a> ${bare} ok`;
+	assert.equal(
+		shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" }),
+		`<a href="https://example.com/a">link</a> [example.com/…rtainly/long](${bare}) ok`,
+	);
 });
 
 test("shortenAssistantText leaves reference definitions with a long bare URL byte-identical", () => {

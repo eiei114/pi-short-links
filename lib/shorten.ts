@@ -13,6 +13,10 @@ const REF_DEF_RE =
 // A CommonMark autolink: <scheme:…> with a 2-32 character scheme and no
 // whitespace or inner angle brackets (for example <https://…>, <mailto:…>).
 const AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/g;
+// A quoted HTML attribute whose value starts with http(s), for example
+// href="https://…" or src='https://…'. Rewriting the URL would place a markdown
+// link inside the attribute value, which is invalid HTML no renderer recovers.
+const HTML_ATTR_URL_RE = /[A-Za-z_:][A-Za-z0-9_.:-]*\s*=\s*(["'])https?:\/\/[^"'\r\n]*\1/g;
 // A quoted absolute path that contains whitespace (for example
 // "C:/Program Files/app/file.ts"). Linked as a whole or not at all.
 const QUOTED_SPACED_PATH_RE =
@@ -273,6 +277,10 @@ function rewritePlainSegment(segment: string, options: ShortenOptions): string {
 	// Autolinks are copied through as written: rewriting the URL inside the
 	// angle brackets would turn <https://…> into literal text, not a link.
 	text = text.replace(AUTOLINK_RE, (match) => addSlot(slots, match));
+
+	// A quoted HTML attribute holding a URL is copied through byte-identical:
+	// a markdown link inside the attribute value would corrupt the tag.
+	text = text.replace(HTML_ATTR_URL_RE, (match) => addSlot(slots, match));
 
 	// URLs (rewritten or not) are protected so the path passes never link a
 	// path-looking fragment inside an http(s) URL.

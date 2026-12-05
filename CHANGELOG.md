@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.12 - 2026-12-05
+
+### Fixed
+
+- Never rewrite a URL inside a quoted HTML attribute: an attribute whose value
+  starts with `http://` or `https://` (double- or single-quoted `href=`, `src=`
+  or any other quoted attribute) is copied through byte-identical, instead of
+  turning the value into a markdown link and corrupting raw HTML such as the
+  README badge. Plain prose URLs, autolinks, reference definitions, inline
+  links, lone `<` prose and comparisons keep their behaviour.
+
 ## 0.2.11 - 2026-12-05
 
 ### Fixed
