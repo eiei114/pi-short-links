@@ -354,7 +354,8 @@ function findFenceEnd(input: string, from: number, fenceChar: string, fenceLen: 
 			if (len >= fenceLen) {
 				let end = p + len;
 				while (input[end] === " " || input[end] === "\t") end += 1;
-				if (end >= input.length || input[end] === "\n") return end;
+				// \r counts as a line ending too, so a CRLF closing line closes the fence.
+				if (end >= input.length || input[end] === "\n" || input[end] === "\r") return end;
 			}
 		}
 		const nl = input.indexOf("\n", lineStart);
