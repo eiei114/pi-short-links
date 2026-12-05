@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.9 - 2026-12-05
+
+- Refresh the README to match shipped behaviour: document quoted absolute
+  paths containing spaces in Features, pin the install example to the current
+  npm release (`0.2.8`), and describe the manual release flow (dispatch
+  `auto-release.yml` from `main`, which then dispatches `publish.yml`).
+
 ## 0.2.8 - 2026-12-02
 
 - Leave CommonMark autolinks in angle brackets (`<https://…>`, `<mailto:…>`)
