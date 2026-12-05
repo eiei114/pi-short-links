@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.11 - 2026-12-05
+
+### Fixed
+
+- Recognize a closing code fence that ends a CRLF line: a `~~~` or ```` ``` ````
+  closing line ending in `\r\n` now closes the fence instead of leaving it
+  unterminated, so prose after a Windows-line-ending fenced block is shortened
+  again rather than copied through as code. LF behaviour, fence indent and
+  closing-run rules, unterminated fences and inline code spans are unchanged.
+
 ## 0.2.10 - 2026-12-05
 
 - Leave CommonMark reference definitions (`[label]: destination "title"`)

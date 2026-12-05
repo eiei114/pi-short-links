@@ -122,6 +122,48 @@ test("shortenAssistantText shortens prose around a ~~~ fence but not the fence b
 	assert.ok(out.endsWith(`\n~~~\n${p}\n~~~\ndone`), out);
 });
 
+test("shortenAssistantText shortens prose after a fence closed on a CRLF line", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const f of ["~~~", "```"]) {
+		const fence = `${f}\r\n${p}\r\n${f}`;
+		const input = `${fence}\r\nsee ${p} ok`;
+		const out = shortenAssistantText(input, options);
+		assert.ok(out.startsWith(`${fence}\r\nsee [C:/Workspaces/…/summary.json](file:///C:/Workspaces/`), out);
+		assert.ok(out.endsWith(" ok"), out);
+	}
+});
+
+test("shortenAssistantText shortens prose around a CRLF ~~~ fence but not the fence body", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const input = `open ${p} ok\r\n~~~\r\n${p}\r\n~~~\r\ndone`;
+	const out = shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" });
+	assert.ok(out.startsWith("open [C:/Workspaces/…/summary.json](file:///C:/Workspaces/"), out);
+	assert.ok(out.endsWith(`\r\n~~~\r\n${p}\r\n~~~\r\ndone`), out);
+});
+
+test("shortenAssistantText leaves CRLF fences without a closing line byte-identical", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const fence of [
+		`~~~\r\n${p}`,
+		`~~~sh\r\necho ${p}\r\n`,
+		`\`\`\`\r\n${p}\r\nsee ${p} ok`,
+	]) {
+		assert.equal(shortenAssistantText(fence, options), fence);
+	}
+});
+
+test("shortenAssistantText leaves inline code spans with CRLF line endings unchanged", () => {
+	const p =
+		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
+	const input = `see \`${p}\r\n${p}\` here`;
+	assert.equal(shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" }), input);
+});
+
 test("shortenAssistantText leaves inline code spans unchanged", () => {
 	const p =
 		"C:/Workspaces/example-project/artifacts/integration-tests/windows/nightly/results/summary.json";
