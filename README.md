@@ -21,6 +21,7 @@ Pi Short Links is a TypeScript Pi package that rewrites long bare `http(s)` URLs
 
 - Pane-width-aware shortening for bare `http(s)` URLs.
 - Absolute / `~/` path shortening with `file://` targets.
+- Quoted absolute paths containing spaces (for example `"C:/Program Files/app/file.ts"`) are linked as one `file://` link, or left unchanged — never split at the space.
 - Forces OSC 8 hyperlinks when `FORCE_HYPERLINK=1` or `TERM_PROGRAM=Orca`.
 - Skips content inside fenced code blocks (```` ``` ```` and `~~~`) and inline code spans.
 - Does not rewrite existing markdown links' destinations.
@@ -37,7 +38,7 @@ pi install npm:pi-short-links
 Pin a specific version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-short-links@0.2.0
+pi install npm:pi-short-links@0.2.8
 ```
 
 Install into the current project instead of your user Pi settings:
@@ -122,10 +123,13 @@ CI runs this smoke as part of `npm run ci`.
 
 This package is set up for npm Trusted Publishing, so no `NPM_TOKEN` is required.
 
+Bump the version and add a matching `CHANGELOG.md` entry in the same PR, then merge to `main`:
+
 ```bash
-npm version minor
-git push
+npm version minor --no-git-tag-version
 ```
+
+Releases are manual: dispatch the **Release (manual)** workflow (`auto-release.yml`) via `workflow_dispatch` from `main`. It creates the `v<version>` tag and GitHub Release, then dispatches `publish.yml` for that tag to publish to npm.
 
 See [`docs/release.md`](docs/release.md) for setup details.
 
