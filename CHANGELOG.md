@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (0.2.10)
+
+- Leave CommonMark reference definitions (`[label]: destination "title"`)
+  unshortened: the whole definition line — up to three leading spaces, label,
+  bare or angle-bracketed destination and optional title — is copied through
+  byte-identical instead of rewriting the destination into a markdown link,
+  which invalidated the definition and every `[text][label]` usage resolving
+  through it. Inline links, autolinks, prose URLs and code passes keep their
+  behaviour.
+
 ## 0.2.9 - 2026-12-05
 
 - Refresh the README to match shipped behaviour: document quoted absolute
