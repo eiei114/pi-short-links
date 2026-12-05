@@ -198,6 +198,60 @@ test("shortenAssistantText keeps lone '<' prose, HTML tags and comparisons as be
 	);
 });
 
+test("shortenAssistantText leaves reference definitions with a long bare URL byte-identical", () => {
+	const url = "https://github.com/eiei114/pi-short-links/blob/main/docs/usage.md";
+	const input = `[guides]: ${url}`;
+	assert.equal(shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" }), input);
+});
+
+test("shortenAssistantText leaves reference definitions with an angle-bracketed URL byte-identical", () => {
+	const url = "https://github.com/eiei114/pi-short-links/blob/main/docs/usage.md";
+	const input = `[guides]: <${url}>`;
+	const out = shortenAssistantText(input, { maxWidth: 40, homeDir: "/Users/demo" });
+	assert.equal(out, input);
+	assert.doesNotMatch(out, /\]\(/);
+});
+
+test("shortenAssistantText leaves a destination with no space after the colon byte-identical", () => {
+	const url = "https://github.com/eiei114/pi-short-links/blob/main/docs/usage.md";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const input of [`[guides]:${url}`, `[guides]:<${url}>`]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText keeps short reference destinations and trailing titles as written", () => {
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	const short = "[guides]: https://example.com/a";
+	assert.equal(shortenAssistantText(short, options), short);
+	const url = "https://github.com/eiei114/pi-short-links/blob/main/docs/usage.md";
+	for (const input of [
+		`[guides]: ${url} "Usage guide"`,
+		`[guides]: <${url}> 'Usage guide'`,
+		`[guides]: ${url} (Usage guide)`,
+	]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText protects indented definitions but keeps shortening prose around them", () => {
+	const url = "https://github.com/eiei114/pi-short-links/blob/main/docs/usage.md";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const indent of ["", " ", "  ", "   "]) {
+		const input = `see ${url} ok\n${indent}[guides]: ${url}\n[the docs][guides]`;
+		assert.equal(
+			shortenAssistantText(input, options),
+			`see [github.com/…ocs/usage.md](${url}) ok\n${indent}[guides]: ${url}\n[the docs][guides]`,
+		);
+	}
+	// Four leading spaces are not a definition indent; current behaviour stays.
+	const bare = "https://example.com/a/very/long/path/that/is/certainly/long";
+	assert.equal(
+		shortenAssistantText(`    [guides]: ${bare}`, options),
+		`    [guides]: [example.com/…rtainly/long](${bare})`,
+	);
+});
+
 test("shortenAssistantText rewrites long absolute paths", () => {
 	const home = "/Users/demo";
 	const path = `${home}/IMspace/obsidian-note/very/long/dir/file.ts`;

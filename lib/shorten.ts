@@ -4,6 +4,12 @@ import { pathToFileURL } from "node:url";
 const URL_RE = /https?:\/\/[^\s<>\[\]"`']+/g;
 const ABS_PATH_RE = /(?:^|[\s`"'(])((?:[A-Za-z]:[\\/]|\/|~\/)[^\s<>\[\]()"`']+)/g;
 const MD_LINK_RE = /\[[^\]]*\]\([^)]+\)/g;
+// A CommonMark reference definition line: up to three leading spaces,
+// [label]:, a destination (<…> or a bare non-whitespace run) and an optional
+// quoted or parenthesised title. The space after the colon is optional: in
+// CommonMark `[label]:destination` defines the label just like `[label]: …`.
+const REF_DEF_RE =
+	/^ {0,3}\[[^\]\n]+\]:[ \t]*(?:<[^<>\n]*>|[^\s<>]+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm;
 // A CommonMark autolink: <scheme:…> with a 2-32 character scheme and no
 // whitespace or inner angle brackets (for example <https://…>, <mailto:…>).
 const AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/g;
@@ -255,9 +261,14 @@ function rewritePlainSegment(segment: string, options: ShortenOptions): string {
 	const homeDir = options.homeDir ?? os.homedir();
 	const maxWidth = options.maxWidth;
 
-	const protectedMd = protectMatches(segment, MD_LINK_RE);
-	const slots = protectedMd.slots;
-	let text = protectedMd.text;
+	// Reference definitions are protected as whole lines first: rewriting the
+	// destination would invalidate the definition and every [text][label]
+	// usage that resolves through it.
+	const protectedDefs = protectMatches(segment, REF_DEF_RE);
+	const slots = protectedDefs.slots;
+	let text = protectedDefs.text;
+
+	text = text.replace(MD_LINK_RE, (match) => addSlot(slots, match));
 
 	// Autolinks are copied through as written: rewriting the URL inside the
 	// angle brackets would turn <https://…> into literal text, not a link.
