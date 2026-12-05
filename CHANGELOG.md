@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.2.10)
+## 0.2.10 - 2026-12-05
 
 - Leave CommonMark reference definitions (`[label]: destination "title"`)
   unshortened: the whole definition line — up to three leading spaces, label,

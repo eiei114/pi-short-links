@@ -212,6 +212,14 @@ test("shortenAssistantText leaves reference definitions with an angle-bracketed 
 	assert.doesNotMatch(out, /\]\(/);
 });
 
+test("shortenAssistantText leaves a destination with no space after the colon byte-identical", () => {
+	const url = "https://github.com/eiei114/pi-short-links/blob/main/docs/usage.md";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const input of [`[guides]:${url}`, `[guides]:<${url}>`]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
 test("shortenAssistantText keeps short reference destinations and trailing titles as written", () => {
 	const options = { maxWidth: 40, homeDir: "/Users/demo" };
 	const short = "[guides]: https://example.com/a";

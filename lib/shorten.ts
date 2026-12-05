@@ -6,9 +6,10 @@ const ABS_PATH_RE = /(?:^|[\s`"'(])((?:[A-Za-z]:[\\/]|\/|~\/)[^\s<>\[\]()"`']+)/
 const MD_LINK_RE = /\[[^\]]*\]\([^)]+\)/g;
 // A CommonMark reference definition line: up to three leading spaces,
 // [label]:, a destination (<…> or a bare non-whitespace run) and an optional
-// quoted or parenthesised title.
+// quoted or parenthesised title. The space after the colon is optional: in
+// CommonMark `[label]:destination` defines the label just like `[label]: …`.
 const REF_DEF_RE =
-	/^ {0,3}\[[^\]\n]+\]:[ \t]+(?:<[^<>\n]*>|[^\s<>]+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm;
+	/^ {0,3}\[[^\]\n]+\]:[ \t]*(?:<[^<>\n]*>|[^\s<>]+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm;
 // A CommonMark autolink: <scheme:…> with a 2-32 character scheme and no
 // whitespace or inner angle brackets (for example <https://…>, <mailto:…>).
 const AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/g;
