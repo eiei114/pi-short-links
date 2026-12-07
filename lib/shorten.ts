@@ -3,7 +3,12 @@ import { pathToFileURL } from "node:url";
 
 const URL_RE = /https?:\/\/[^\s<>\[\]"`']+/g;
 const ABS_PATH_RE = /(?:^|[\s`"'(])((?:[A-Za-z]:[\\/]|\/|~\/)[^\s<>\[\]()"`']+)/g;
-const MD_LINK_RE = /\[[^\]]*\]\([^)]+\)/g;
+// An inline markdown link: a bracketed label followed immediately by (…).
+// The label may contain balanced square brackets (up to two nested levels,
+// enough for `[a [b] c](…)` and a badge like `[![img](…)](…)`); each nesting
+// level starts with `[`, so the alternatives never overlap and matching stays
+// linear. A `[x]` not followed by (…) is left to the prose passes.
+const MD_LINK_RE = /\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*\]\([^)]+\)/g;
 // A CommonMark reference definition line: up to three leading spaces,
 // [label]:, a destination (<…> or a bare non-whitespace run) and an optional
 // quoted or parenthesised title. The space after the colon is optional: in

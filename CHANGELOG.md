@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.13 - 2026-12-07
+
+### Fixed
+
+- Never rewrite the destination of a markdown link whose label contains
+  balanced square brackets: `[a [b] c](https://…)` and a badge link such as
+  `[![img](…)](https://…)` are copied through byte-identical, instead of turning
+  the destination into a nested markdown link that renders as literal text.
+  Ordinary links, images, reference links, `[x]` prose without parentheses and
+  bare URLs keep their behaviour.
+
 ## 0.2.12 - 2026-12-05
 
 ### Fixed

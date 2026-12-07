@@ -324,6 +324,58 @@ test("shortenAssistantText protects indented definitions but keeps shortening pr
 	);
 });
 
+test("shortenAssistantText leaves a bracketed-label link's destination byte-identical", () => {
+	const url = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const input of [
+		`[a [b] c](${url})`,
+		`[issue [42] discussion](${url})`,
+		`[see [the [docs] page]](${url})`,
+	]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText leaves an image-in-label link byte-identical", () => {
+	const url = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const input of [
+		`[![img](x.png)](${url})`,
+		`[![img](https://example.com/assets/very/long/path/badge.png)](${url})`,
+	]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText keeps ordinary links, images and reference links as before", () => {
+	const url = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	for (const input of [`[a](${url})`, `![alt](${url})`, `[a][ref]`]) {
+		assert.equal(shortenAssistantText(input, options), input);
+	}
+});
+
+test("shortenAssistantText still shortens a bare URL next to a bracketed-label link", () => {
+	const url = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const out = shortenAssistantText(`[a [b] c](${url}) or ${url} ok`, {
+		maxWidth: 40,
+		homeDir: "/Users/demo",
+	});
+	assert.equal(
+		out,
+		`[a [b] c](${url}) or [example.com/…rtainly/long](${url}) ok`,
+	);
+});
+
+test("shortenAssistantText still treats '[x]' without parentheses as prose", () => {
+	const url = "https://example.com/a/very/long/path/that/is/certainly/long";
+	const out = shortenAssistantText(`[x] ${url} ok`, {
+		maxWidth: 40,
+		homeDir: "/Users/demo",
+	});
+	assert.equal(out, `[x] [example.com/…rtainly/long](${url}) ok`);
+});
+
 test("shortenAssistantText rewrites long absolute paths", () => {
 	const home = "/Users/demo";
 	const path = `${home}/IMspace/obsidian-note/very/long/dir/file.ts`;
