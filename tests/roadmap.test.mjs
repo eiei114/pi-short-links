@@ -13,10 +13,13 @@ test("ROADMAP.md carries no onboarding-template leftovers", () => {
 	assert.doesNotMatch(roadmap, /TD-\d/);
 });
 
-test("ROADMAP.md states the current package.json version", () => {
-	assert.ok(
-		roadmap.includes(`\`${pkg.version}\``),
-		`ROADMAP.md must state the package.json version ${pkg.version}`,
+test("ROADMAP.md root-version row matches package.json", () => {
+	const row = roadmap.match(/^\| Root `package\.json` version \| `([^`]+)`/m);
+	assert.ok(row, "ROADMAP.md must have a 'Root `package.json` version' table row");
+	assert.equal(
+		row[1],
+		pkg.version,
+		`ROADMAP.md root-version row must state ${pkg.version}, found ${row[1]}`,
 	);
 });
 
@@ -26,7 +29,11 @@ test("README.md and ROADMAP.md agree on the package name", () => {
 });
 
 test("ROADMAP.md lists at least three bounded maintenance seeds", () => {
-	const seeds = roadmap.split(/^### /m).slice(1);
+	const backlog = roadmap
+		.split(/^## /m)
+		.find((section) => section.startsWith("4. Maintenance seed backlog"));
+	assert.ok(backlog, "ROADMAP.md must have a 'Maintenance seed backlog' section");
+	const seeds = backlog.split(/^### /m).slice(1);
 	assert.ok(seeds.length >= 3, `expected >= 3 '### ' seed headings, found ${seeds.length}`);
 	for (const seed of seeds) {
 		const title = seed.split("\n", 1)[0];

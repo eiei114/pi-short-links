@@ -76,8 +76,10 @@ Recap of `README.md` and `CHANGELOG.md` only — see those files for detail.
 Each seed is bounded to **30–90 minutes** so the weekly planner can promote one
 into a backlog issue. None of them is a release, publish, tag or version bump.
 Every problem below was reproduced against `lib/shorten.ts` on the snapshot
-date. When a seed's PR merges, remove it here and record the change in
-`CHANGELOG.md` under its version.
+date. When a seed's PR merges, remove it here, record the change in
+`CHANGELOG.md` under its version, and promote a replacement candidate in the
+same PR so the list never drops below three — `tests/roadmap.test.mjs` requires
+at least three `### ` seeds.
 
 ### SL-01 — Neutralize literal slot placeholders in assistant input
 
@@ -110,17 +112,23 @@ date. When a seed's PR merges, remove it here and record the change in
 
 ### SL-03 — Pin behaviour of unquoted paths containing parentheses
 
-- **Problem:** `ABS_PATH_RE` excludes `(` and `)`, so a long unquoted absolute
+- **Problem:** `ABS_PATH_RE` excludes `(` and `)`, so an unquoted absolute
   path containing parentheses (for example
-  `/home/demo/projects/build/(artifacts)/…/final-report.txt`) is left entirely
-  unshortened (verified). The limitation is undocumented and untested, so a
-  regex tweak could change it silently.
-- **Scope:** regression tests in `tests/shorten.test.mjs` pinning the current
-  leave-unchanged behaviour, plus a comment on `ABS_PATH_RE` in
-  `lib/shorten.ts` documenting the limitation. No behaviour change.
+  `/home/demo/projects/build/(artifacts)/releases/2026/final-report.txt`) is
+  never linked as a whole. At a normal width it is left entirely unshortened;
+  at a narrow width (`maxWidth` 24) only the prefix before `(` becomes a link
+  and the remainder stays plain text — verified:
+  `[/home/…/build](file:///…)(artifacts)/releases/2026/final-report.txt`. The
+  limitation is undocumented and untested, so a regex tweak could change
+  either outcome silently.
+- **Scope:** regression tests in `tests/shorten.test.mjs` pinning both current
+  outcomes — unchanged at a normal width, prefix-only link at `maxWidth` 24 —
+  plus a comment on `ABS_PATH_RE` in `lib/shorten.ts` documenting the
+  limitation. No behaviour change.
 - **Estimate:** ~40 min
-- **Acceptance criteria:** tests cover an unquoted paren path (unchanged) and
-  the existing quoted-spaced-path behaviour (still linked as a whole);
+- **Acceptance criteria:** tests cover an unquoted paren path at a normal width
+  (unchanged) and at `maxWidth` 24 (prefix linked, remainder plain), and the
+  existing quoted-spaced-path behaviour (still linked as a whole);
   `npm run ci` passes.
 
 ### SL-04 — Direct unit tests for the env and width helpers
@@ -134,7 +142,10 @@ date. When a seed's PR merges, remove it here and record the change in
   `isTruthyEnv` and `getMaxLabelWidth` edge cases. Tests only.
 - **Estimate:** ~30 min
 - **Acceptance criteria:** the new cases pin `TRUE`/`yes` → true, `on`/empty →
-  false, and `undefined`/`0`/negative columns → the 80-column fallback;
+  false, `0`/negative columns → the 80-column fallback (with
+  `process.stdout.columns` made undefined, so the default parameter cannot
+  supply a real width), and `undefined` with a defined
+  `process.stdout.columns` → `columns - 8` above the 24-column floor;
   `npm run ci` passes.
 
 ---
@@ -144,7 +155,9 @@ date. When a seed's PR merges, remove it here and record the change in
 - **Versioning:** the root `package.json` version is the source of truth; a
   bump and its `CHANGELOG.md` entry land in the same PR. Bump decisions are
   human-owned.
-- **Docs-only changes ship nothing:** `ROADMAP.md` is not in the `files` array
-  of `package.json`, so editing it does not change the npm artifact.
+- **`ROADMAP.md` ships nothing:** it is not in the `files` array of
+  `package.json`, so editing it does not change the npm artifact. `README.md`,
+  `CHANGELOG.md` and `docs/` are packed, so changes there do reach the next
+  published package.
 - **Publish:** npm Trusted Publishing only. Never add `NPM_TOKEN`. Release and
   publish actions are human-owned; AI agents flag them and stop.
