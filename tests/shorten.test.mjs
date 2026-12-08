@@ -594,6 +594,59 @@ test("shortenAssistantText keeps a prose ')' outside the link before punctuation
 	);
 });
 
+test("shortenAssistantText keeps emphasis markers outside the label and href", () => {
+	const url = "https://example.com/some/very/long/deep/path/page.html";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	const link = `[example.com/…th/page.html](${url})`;
+	for (const marker of ["**", "*", "_", "~~"]) {
+		assert.equal(shortenAssistantText(`${marker}${url}${marker}`, options), `${marker}${link}${marker}`);
+		assert.equal(
+			shortenAssistantText(`see ${marker}${url}${marker} ok`, options),
+			`see ${marker}${link}${marker} ok`,
+		);
+	}
+});
+
+test("shortenAssistantText keeps a stray trailing emphasis marker out of the href", () => {
+	const url = "https://example.com/some/very/long/deep/path/page.html";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	const link = `[example.com/…th/page.html](${url})`;
+	for (const marker of ["**", "*", "_", "~~"]) {
+		assert.equal(shortenAssistantText(`${url}${marker}`, options), `${link}${marker}`);
+	}
+});
+
+test("shortenAssistantText keeps emphasis markers outside the link before punctuation", () => {
+	const url = "https://example.com/some/very/long/deep/path/page.html";
+	const out = shortenAssistantText(`**${url}**. ok`, { maxWidth: 40, homeDir: "/Users/demo" });
+	assert.equal(out, `**[example.com/…th/page.html](${url})**. ok`);
+});
+
+test("shortenAssistantText never treats a snake_case path underscore as a marker", () => {
+	const url = "https://example.com/some/very/long/deep/path/snake_case_names_like_this";
+	const options = { maxWidth: 40, homeDir: "/Users/demo" };
+	assert.equal(
+		shortenAssistantText(url, options),
+		`[example.com/…es_like_this](${url})`,
+	);
+	// A closing '_' paired with an opener stays prose; the path keeps its own '_'.
+	assert.equal(
+		shortenAssistantText(`_${url}_`, options),
+		`_[example.com/…es_like_this](${url})_`,
+	);
+	// A stray trailing '_' after a path that already contains '_' stays in the href.
+	assert.equal(
+		shortenAssistantText(`${url}_`, options),
+		`[example.com/…s_like_this_](${url}_)`,
+	);
+});
+
+test("shortenAssistantText keeps balanced parentheses inside emphasis markers", () => {
+	const wiki = "https://en.wikipedia.org/wiki/International_Space_Station_(ISS)";
+	const out = shortenAssistantText(`_${wiki}_`, { maxWidth: 40, homeDir: "/Users/demo" });
+	assert.equal(out, `_[en.wikipedia.org/…tation_(ISS)](${wiki})_`);
+});
+
 const EMOJI = "\u{1F600}";
 
 for (const [shape, build] of [

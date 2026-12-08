@@ -97,40 +97,78 @@ function stripTrailingPunctuation(value: string): { core: string; trailing: stri
 	return { core: value.slice(0, end), trailing: value.slice(end) };
 }
 
+/** The emphasis run (`*`, `_` or `~~`) immediately before `start`, or "". */
+function emphasisOpenerBefore(text: string, start: number): string {
+	const char = text[start - 1];
+	if (char !== "*" && char !== "_" && char !== "~") return "";
+	let begin = start - 1;
+	while (begin > 0 && text[begin - 1] === char) begin -= 1;
+	const run = text.slice(begin, start);
+	return char === "~" && run.length < 2 ? "" : run;
+}
+
+/**
+ * Split a trailing emphasis run off the URL core so the marker stays prose.
+ * The run is a marker when it closes the opener immediately before the URL,
+ * or when it is the only run of its character in the URL — an `_` inside a
+ * snake_case path is never treated as a marker.
+ */
+function splitTrailingEmphasis(core: string, opener: string): { core: string; marker: string } {
+	const char = core[core.length - 1];
+	if (char !== "*" && char !== "_" && char !== "~") return { core, marker: "" };
+	let start = core.length - 1;
+	while (start > 0 && core[start - 1] === char) start -= 1;
+	const marker = core.slice(start);
+	if (char === "~" && marker.length < 2) return { core, marker: "" };
+	const body = core.slice(0, start);
+	if (marker === opener || !body.includes(char)) return { core: body, marker };
+	return { core, marker: "" };
+}
+
 /**
  * Split a URL match into its href and prose tail. Balanced parentheses belong
  * to the URL; only closing parens in excess of opening ones are prose punctuation.
+ * A trailing emphasis run that stays prose is stripped too, then the punctuation
+ * and paren passes run again on what the marker left behind (for example `url**.`).
  */
-function splitUrlTrailing(raw: string): { core: string; trailing: string } {
-	// Separate punctuation first so a prose ')' immediately before it is still
-	// visible as an unmatched closing delimiter (for example, "url). ok").
-	let punctuationStart = raw.length;
-	while (
-		punctuationStart > 0 &&
-		/[.,;:!?\]}'"]/.test(raw[punctuationStart - 1]!)
-	) {
-		punctuationStart -= 1;
-	}
-	const punctuation = raw.slice(punctuationStart);
-	const candidate = raw.slice(0, punctuationStart);
+function splitUrlTrailing(raw: string, opener: string = ""): { core: string; trailing: string } {
+	let core = raw;
+	let trailing = "";
+	for (;;) {
+		// Separate punctuation first so a prose ')' immediately before it is still
+		// visible as an unmatched closing delimiter (for example, "url). ok").
+		let punctuationStart = core.length;
+		while (
+			punctuationStart > 0 &&
+			/[.,;:!?\]}'"]/.test(core[punctuationStart - 1]!)
+		) {
+			punctuationStart -= 1;
+		}
+		const punctuation = core.slice(punctuationStart);
+		const candidate = core.slice(0, punctuationStart);
 
-	let opens = 0;
-	let closes = 0;
-	for (const char of candidate) {
-		if (char === "(") opens += 1;
-		else if (char === ")") closes += 1;
-	}
+		let opens = 0;
+		let closes = 0;
+		for (const char of candidate) {
+			if (char === "(") opens += 1;
+			else if (char === ")") closes += 1;
+		}
 
-	let end = candidate.length;
-	while (closes > opens && end > 0 && candidate[end - 1] === ")") {
-		end -= 1;
-		closes -= 1;
-	}
+		let end = candidate.length;
+		while (closes > opens && end > 0 && candidate[end - 1] === ")") {
+			end -= 1;
+			closes -= 1;
+		}
 
-	return {
-		core: candidate.slice(0, end),
-		trailing: candidate.slice(end) + punctuation,
-	};
+		core = candidate.slice(0, end);
+		trailing = candidate.slice(end) + punctuation + trailing;
+
+		const emphasis = splitTrailingEmphasis(core, opener);
+		if (!emphasis.marker) return { core, trailing };
+		core = emphasis.core;
+		trailing = emphasis.marker + trailing;
+		opener = "";
+	}
 }
 
 export function formatUrlLabel(url: string, maxWidth: number): string {
@@ -292,8 +330,9 @@ function rewritePlainSegment(segment: string, options: ShortenOptions): string {
 
 	// URLs (rewritten or not) are protected so the path passes never link a
 	// path-looking fragment inside an http(s) URL.
-	text = text.replace(URL_RE, (raw) => {
-		const { core, trailing } = splitUrlTrailing(raw);
+	text = text.replace(URL_RE, (raw, offset: number, whole: string) => {
+		const opener = emphasisOpenerBefore(whole, offset);
+		const { core, trailing } = splitUrlTrailing(raw, opener);
 		if (core.length <= maxWidth) return addSlot(slots, raw);
 		const label = formatUrlLabel(core, maxWidth);
 		return `${addSlot(slots, `[${label}](${core})`)}${trailing}`;

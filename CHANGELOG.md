@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.15 - 2026-12-08
+
+### Fixed
+
+- Stop rewriting a URL wrapped in emphasis markers: a long URL inside `**…**`,
+  `*…*`, `_…_` or `~~…~~` is shortened with the markers kept outside both the
+  label and the href, so the link still opens and the emphasis still renders.
+  A stray trailing emphasis marker with no opener also stays out of the href.
+  Underscores inside a `snake_case` URL path are never treated as markers, and
+  balanced parentheses, prose punctuation and delimiter handling are unchanged.
+
 ## 0.2.14 - 2026-12-08
 
 - Pin the development-time Pi SDK dependencies to 1.8.0 (`@earendil-works/pi-agent-core`,
