@@ -2,12 +2,12 @@
   "schema_version": 1,
   "verification_contract": "pi-sdk-behavior-v2",
   "sdk_versions": {
-    "@earendil-works/pi-agent-core": "1.7.0",
-    "@earendil-works/pi-ai": "1.7.0",
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@earendil-works/pi-tui": "1.7.0"
+    "@earendil-works/pi-agent-core": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@earendil-works/pi-tui": "1.8.0"
   },
-  "platform": "win32",
+  "platform": "linux",
   "model_inference": "none; real Pi RPC uses an ephemeral local deterministic OpenAI-compatible endpoint; Pi loader, extension lifecycle, and feature hooks are not mocked",
   "unhandled_errors": 0,
   "extension_load_errors": 0,
@@ -17,12 +17,12 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"command\":\"node <installed Pi 1.7.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (load check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":0,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"9ba6ae2a-1e03-4af5-85fb-34e42b7d7a30\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"model\":{\"id\":\"short-links-smoke\",\"name\":\"Deterministic local smoke\",\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"baseUrl\":\"http://127.0.0.1:54243/v1\",\"reasoning\":false,\"input\":[\"text\"],\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0},\"contextWindow\":4096,\"maxTokens\":256},\"thinkingLevel\":\"off\",\"isStreaming\":false,\"isCompacting\":false,\"steeringMode\":\"one-at-a-time\",\"followUpMode\":\"one-at-a-time\",\"sessionId\":\"01a22dca-3b0d-7250-89c4-edab4e28e954\",\"autoCompactionEnabled\":true,\"messageCount\":0,\"pendingMessageCount\":0}}],\"diagnostics\":[]}",
+      "evidence": "{\"command\":\"node <installed Pi 1.8.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (load check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":0,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"791b80ee-8ae4-4138-ae08-3e9b542277d7\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"model\":{\"id\":\"short-links-smoke\",\"name\":\"Deterministic local smoke\",\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"baseUrl\":\"http://127.0.0.1:35507/v1\",\"reasoning\":false,\"input\":[\"text\"],\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0},\"contextWindow\":4096,\"maxTokens\":256},\"thinkingLevel\":\"off\",\"isStreaming\":false,\"isCompacting\":false,\"steeringMode\":\"one-at-a-time\",\"followUpMode\":\"one-at-a-time\",\"sessionId\":\"01a25323-e91f-70e7-b0a0-9aeda822d9d8\",\"autoCompactionEnabled\":true,\"messageCount\":0,\"pendingMessageCount\":0}}],\"diagnostics\":[]}",
       "assertions": [
         {
           "id": "extension_registered",
           "expected": "Actual Pi emits the pi-short-links OSC 8 status during session start",
-          "observed": "{\"type\":\"extension_ui_request\",\"id\":\"9ba6ae2a-1e03-4af5-85fb-34e42b7d7a30\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"}",
+          "observed": "{\"type\":\"extension_ui_request\",\"id\":\"791b80ee-8ae4-4138-ae08-3e9b542277d7\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"}",
           "passed": true
         }
       ]
@@ -32,7 +32,7 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"command\":\"node <installed Pi 1.7.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (malformed-input check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":0,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"629a5ae4-640f-4ced-84c6-b57bbd5e6333\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"type\":\"response\",\"command\":\"parse\",\"success\":false,\"error\":\"Failed to parse command: Unexpected token 'o', \\\"not-json\\\" is not valid JSON\"}],\"diagnostics\":[]}",
+      "evidence": "{\"command\":\"node <installed Pi 1.8.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (malformed-input check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":0,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"1b9d82ce-705c-4f1d-af43-7553a02d0bbd\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"type\":\"response\",\"command\":\"parse\",\"success\":false,\"error\":\"Failed to parse command: Unexpected token 'o', \\\"not-json\\\" is not valid JSON\"}],\"diagnostics\":[]}",
       "assertions": [
         {
           "id": "handled_error",
@@ -47,12 +47,12 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"command\":\"node <installed Pi 1.7.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (feature check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":1,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"abe83660-3c11-4844-a479-f10356f15752\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"id\":\"happy-prompt\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"started\"}},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///F:/alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\"}],\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"model\":\"short-links-smoke\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1796064559207,\"responseId\":\"pi-short-links-smoke\",\"rawStopReason\":\"stop\",\"durationMs\":22,\"thinkingLevel\":\"off\"}},{\"type\":\"agent_settled\",\"aborted\":false}],\"diagnostics\":[]}",
+      "evidence": "{\"command\":\"node <installed Pi 1.8.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (feature check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":1,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"b06aa0cf-9593-4ae4-918e-1dcf14d59a79\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"id\":\"happy-prompt\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"started\"}},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\"}],\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"model\":\"short-links-smoke\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1796691193292,\"responseId\":\"pi-short-links-smoke\",\"rawStopReason\":\"stop\",\"durationMs\":41,\"thinkingLevel\":\"off\"}},{\"type\":\"agent_settled\",\"aborted\":false}],\"diagnostics\":[]}",
       "assertions": [
         {
           "id": "feature_response",
           "expected": "Actual Pi returns shortened URL and file-path links with their original targets",
-          "observed": "{\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///F:/alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\",\"providerRequests\":1,\"url\":{\"label\":\"example.com/…inal/columns\",\"href\":\"https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns\"},\"path\":{\"label\":\"/alpha/…/file.ts\",\"href\":\"file:///F:/alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts\"},\"passed\":true}",
+          "observed": "{\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\",\"providerRequests\":1,\"url\":{\"label\":\"example.com/…inal/columns\",\"href\":\"https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns\"},\"path\":{\"label\":\"/alpha/…/file.ts\",\"href\":\"file:///alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts\"},\"passed\":true}",
           "passed": true
         }
       ]
@@ -62,18 +62,18 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"first_process\":{\"command\":\"node <installed Pi 1.7.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (first reload host)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"35cf5c40-0ee6-4bb5-b362-667eae8d334a\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"model\":{\"id\":\"short-links-smoke\",\"name\":\"Deterministic local smoke\",\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"baseUrl\":\"http://127.0.0.1:54243/v1\",\"reasoning\":false,\"input\":[\"text\"],\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0},\"contextWindow\":4096,\"maxTokens\":256},\"thinkingLevel\":\"off\",\"isStreaming\":false,\"isCompacting\":false,\"steeringMode\":\"one-at-a-time\",\"followUpMode\":\"one-at-a-time\",\"sessionId\":\"01a22dca-4271-7164-a4e4-d0f5f2d86d00\",\"autoCompactionEnabled\":true,\"messageCount\":0,\"pendingMessageCount\":0}}]},\"second_process\":{\"command\":\"node <installed Pi 1.7.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (second reload host feature check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":1,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"ed91f845-7c89-4460-ba81-e23f01642ff2\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"id\":\"reload-prompt\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"started\"}},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///F:/alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\"}],\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"model\":\"short-links-smoke\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1796064560472,\"responseId\":\"pi-short-links-smoke\",\"rawStopReason\":\"stop\",\"durationMs\":26,\"thinkingLevel\":\"off\"}},{\"type\":\"agent_settled\",\"aborted\":false}],\"diagnostics\":[]}}",
+      "evidence": "{\"first_process\":{\"command\":\"node <installed Pi 1.8.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (first reload host)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"6a0475bc-5b0a-449d-9f01-3c78ade7dc68\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"model\":{\"id\":\"short-links-smoke\",\"name\":\"Deterministic local smoke\",\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"baseUrl\":\"http://127.0.0.1:35507/v1\",\"reasoning\":false,\"input\":[\"text\"],\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0},\"contextWindow\":4096,\"maxTokens\":256},\"thinkingLevel\":\"off\",\"isStreaming\":false,\"isCompacting\":false,\"steeringMode\":\"one-at-a-time\",\"followUpMode\":\"one-at-a-time\",\"sessionId\":\"01a25323-ef17-7027-9559-905ec45dd544\",\"autoCompactionEnabled\":true,\"messageCount\":0,\"pendingMessageCount\":0}}]},\"second_process\":{\"command\":\"node <installed Pi 1.8.0 CLI> --offline --no-session --no-tools --no-extensions -e . --provider pi-short-links-smoke --model short-links-smoke --mode rpc (second reload host feature check)\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"spawn_error\":null,\"provider_requests\":1,\"rpc_records\":[{\"type\":\"extension_ui_request\",\"id\":\"16268413-8295-47ac-8b8e-30dc9500cc16\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"},{\"id\":\"reload-prompt\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"started\"}},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\"}],\"api\":\"openai-completions\",\"provider\":\"pi-short-links-smoke\",\"model\":\"short-links-smoke\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1796691194091,\"responseId\":\"pi-short-links-smoke\",\"rawStopReason\":\"stop\",\"durationMs\":37,\"thinkingLevel\":\"off\"}},{\"type\":\"agent_settled\",\"aborted\":false}],\"diagnostics\":[]}}",
       "assertions": [
         {
           "id": "reloaded_extension_registered",
           "expected": "The second actual Pi host emits the pi-short-links OSC 8 status",
-          "observed": "{\"type\":\"extension_ui_request\",\"id\":\"ed91f845-7c89-4460-ba81-e23f01642ff2\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"}",
+          "observed": "{\"type\":\"extension_ui_request\",\"id\":\"16268413-8295-47ac-8b8e-30dc9500cc16\",\"method\":\"setStatus\",\"statusKey\":\"pi-short-links\",\"statusText\":\"short-links: OSC 8 on\"}",
           "passed": true
         },
         {
           "id": "reloaded_feature_response",
           "expected": "The second actual host shortens both feature links and preserves their targets",
-          "observed": "{\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///F:/alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\",\"providerRequests\":1,\"url\":{\"label\":\"example.com/…inal/columns\",\"href\":\"https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns\"},\"path\":{\"label\":\"/alpha/…/file.ts\",\"href\":\"file:///F:/alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts\"},\"passed\":true}",
+          "observed": "{\"text\":\"Long URL: [example.com/…inal/columns](https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns)\\nLong path: [/alpha/…/file.ts](file:///alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts)\",\"providerRequests\":1,\"url\":{\"label\":\"example.com/…inal/columns\",\"href\":\"https://example.com/a/very/long/path/that/should/be/rewritten/without/wrapping/over/terminal/columns\"},\"path\":{\"label\":\"/alpha/…/file.ts\",\"href\":\"file:///alpha/beta/gamma/delta/epsilon/zeta/eta/theta/iota/kappa/lambda/mu/nu/file.ts\"},\"passed\":true}",
           "passed": true
         },
         {
@@ -86,15 +86,15 @@
     },
     {
       "name": "host_shell",
-      "command": "PowerShell (native Windows): local node + installed Pi 1.7.0 CLI --no-extensions --version",
+      "command": "/bin/sh (native POSIX): local node + installed Pi 1.8.0 CLI --no-extensions --version",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"command\":\"PowerShell (native Windows): local node + installed Pi 1.7.0 CLI --no-extensions --version\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"output\":\"1.7.0\"}",
+      "evidence": "{\"command\":\"/bin/sh (native POSIX): local node + installed Pi 1.8.0 CLI --no-extensions --version\",\"exit_code\":0,\"signal\":null,\"process_exit_observed\":true,\"timed_out\":false,\"output\":\"1.8.0\"}",
       "assertions": [
         {
           "id": "native_shell_boundary",
           "expected": "The native host shell launches the locally pinned Pi CLI and returns exactly its version",
-          "observed": "{\"exit_code\":0,\"processExited\":true,\"output\":\"1.7.0\",\"expectedVersion\":\"1.7.0\"}",
+          "observed": "{\"exit_code\":0,\"processExited\":true,\"output\":\"1.8.0\",\"expectedVersion\":\"1.8.0\"}",
           "passed": true
         }
       ]

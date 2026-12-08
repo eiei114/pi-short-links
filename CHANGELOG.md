@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.14 - 2026-12-08
+
+- Pin the development-time Pi SDK dependencies to 1.8.0 (`@earendil-works/pi-agent-core`,
+  `@earendil-works/pi-ai`, `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`)
+  and regenerate the committed Pi SDK smoke evidence against those pins. Peer
+  dependency ranges stay `*`; extension behaviour is unchanged.
+
 ## 0.2.13 - 2026-12-07
 
 ### Fixed
