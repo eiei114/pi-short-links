@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.16] - 2026-12-22
+
+### Changed
+
+- Dependabot: chore(deps-dev): bump the pi-sdk group with 4 updates (#30).
+
 ## 0.2.15 - 2026-12-08
 
 ### Fixed

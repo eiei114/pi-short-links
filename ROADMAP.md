@@ -19,7 +19,7 @@ Status snapshot date: **2026-12-08**.
 
 | Aspect | State |
 |---|---|
-| Root `package.json` version | `0.2.15` |
+| Root `package.json` version | `0.2.16` |
 | Latest published npm version | `0.2.14` (npm `latest`, published 2026-12-08 via Trusted Publishing; matches the `v0.2.14` tag) |
 | Latest `CHANGELOG.md` entry | `0.2.15 - 2026-12-08` — emphasis markers (`**`, `*`, `_`, `~~`) around a long URL stay outside the label and href; not published yet |
 | Latest GitHub release / tag | `v0.2.14` |
