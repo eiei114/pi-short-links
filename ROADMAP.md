@@ -19,11 +19,11 @@ Status snapshot date: **2026-12-08**.
 
 | Aspect | State |
 |---|---|
-| Root `package.json` version | `0.2.16` |
+| Root `package.json` version | `0.2.17` |
 | Latest published npm version | `0.2.14` (npm `latest`, published 2026-12-08 via Trusted Publishing; matches the `v0.2.14` tag) |
 | Latest `CHANGELOG.md` entry | `0.2.15 - 2026-12-08` — emphasis markers (`**`, `*`, `_`, `~~`) around a long URL stay outside the label and href; not published yet |
 | Latest GitHub release / tag | `v0.2.14` |
-| Next planned version | `0.2.16` (patch — the next maintenance fix promoted from the seed backlog; not bumped or scheduled yet) |
+| Next planned version | `0.2.17` (patch — the next maintenance fix promoted from the seed backlog; not bumped or scheduled yet) |
 | CI (`.github/workflows/ci.yml`) | `npm run ci` on ubuntu + windows: typecheck, `node --test`, real-host Pi SDK smoke (`smoke:pi`), no-`NPM_TOKEN` guard, `npm pack --dry-run` |
 | Pi SDK alignment | `@earendil-works/*` devDependencies pinned to `1.8.0`; peer dependency ranges stay `*` |
 
